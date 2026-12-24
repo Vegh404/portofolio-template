@@ -1,13 +1,14 @@
 # Server agent
 
-Sends CPU, memory, disk, network and container status to `/api/agent` once a minute. It needs Python 3.8 or newer, systemd 247 or newer and Docker.
+Sends CPU, memory, disk, network, container status and blocked addresses to `/api/agent` once a minute. It needs Python 3.8 or newer, systemd 247 or newer and Docker.
 
 ## What it can and cannot do
 
 - It opens one outgoing HTTPS request per minute, listens on no port, and takes no instructions from the website.
-- `agent.py` runs as a temporary user without rights and cannot reach the Docker socket. Only the fixed `docker ps` line in the service file runs as root, before it.
+- `agent.py` runs as a temporary user without rights and cannot reach the Docker socket. Only `collect.sh` runs as root, before it. That script takes no input and asks Docker and fail2ban for their status.
 - The token can only deliver measurements. Creating a new one or revoking it in the admin area stops the old one at once.
-- It sends container names, their state and Docker's status text. No environment variables, logs, images or addresses.
+- About containers it sends their names, state and Docker's status text. No environment variables, logs or images.
+- If fail2ban is installed, it sends the name of each jail, its totals and the addresses it is blocking. The website cannot block or unblock anyone.
 
 ## Install
 
@@ -15,12 +16,13 @@ Sends CPU, memory, disk, network and container status to `/api/agent` once a min
 2. On the server, in a clone of this repository:
 
    ```bash
-   sudo install -D -m 644 agent/agent.py /opt/hwasalty-agent/agent.py
+   sudo install -d -m 755 /opt/hwasalty-agent
+   sudo install -m 644 agent/agent.py agent/collect.sh /opt/hwasalty-agent/
    sudo install -m 644 agent/hwasalty-agent.service agent/hwasalty-agent.timer /etc/systemd/system/
    sudo sed -i 's/example.com/your-domain.com/' /etc/systemd/system/hwasalty-agent.service
    sudo install -d -m 700 /etc/hwasalty-agent
    sudo install -m 600 /dev/null /etc/hwasalty-agent/token
-   sudo nano /etc/hwasalty-agent/token   # paste the token
+   sudo tee /etc/hwasalty-agent/token > /dev/null   # paste the token, then press Enter and Ctrl+D
    sudo systemctl daemon-reload
    ```
 
@@ -32,6 +34,10 @@ Sends CPU, memory, disk, network and container status to `/api/agent` once a min
    ```
 
 `journalctl -u hwasalty-agent` shows failures. `HTTP Error 401` means the token is wrong or revoked.
+
+## Update
+
+Update the website first. Then pull this repository, repeat step 2 without the two `token` lines and start the service once to try it.
 
 ## Remove
 

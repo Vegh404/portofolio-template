@@ -1,4 +1,5 @@
 import { audit } from "./accounts.ts";
+import { parseJails, saveJails, type Jail } from "./blocks.ts";
 import { db, getSetting, setSetting } from "./db.ts";
 import { hashToken, newToken } from "./password.ts";
 import { ranges, type Range, type Series } from "./stats.ts";
@@ -22,7 +23,7 @@ export type Sample = {
 type Counters = { at: number; cpu_total: number; cpu_idle: number; rx_total: number; tx_total: number };
 
 const fields = ["load", "mem_total", "mem_used", "disk_total", "disk_used", "uptime", "cpu_total", "cpu_idle", "rx_total", "tx_total"] as const;
-type Report = Record<(typeof fields)[number], number> & { containers: Container[] };
+type Report = Record<(typeof fields)[number], number> & { containers: Container[]; jails: Jail[] | null };
 
 /** The agent runs on another machine: nothing in its report is taken on trust. */
 export function parseReport(input: unknown): Report | null {
@@ -42,6 +43,9 @@ export function parseReport(input: unknown): Report | null {
     if (typeof name !== "string" || typeof state !== "string" || typeof status !== "string") return null;
     report.containers.push({ name: name.slice(0, 100), state: state.slice(0, 30), status: status.slice(0, 100) });
   }
+  const jails = parseJails(body.jails);
+  if (jails === undefined) return null;
+  report.jails = jails;
   return report;
 }
 
@@ -61,12 +65,20 @@ export function saveReport(report: Report, at = Date.now()) {
   const rx = growth(report.rx_total, last?.rx_total);
   const tx = growth(report.tx_total, last?.tx_total);
 
-  db()
-    .prepare(
-      `INSERT INTO samples (at, cpu, rx, tx, ${fields.join(", ")}) VALUES (?, ?, ?, ?, ${fields.map(() => "?").join(", ")})`,
-    )
-    .run(at, cpu, rx === null ? null : rx / seconds, tx === null ? null : tx / seconds, ...fields.map((f) => report[f]));
-  setSetting("containers", JSON.stringify(report.containers));
+  db().exec("BEGIN IMMEDIATE");
+  try {
+    db()
+      .prepare(
+        `INSERT INTO samples (at, cpu, rx, tx, ${fields.join(", ")}) VALUES (?, ?, ?, ?, ${fields.map(() => "?").join(", ")})`,
+      )
+      .run(at, cpu, rx === null ? null : rx / seconds, tx === null ? null : tx / seconds, ...fields.map((f) => report[f]));
+    setSetting("containers", JSON.stringify(report.containers));
+    saveJails(report.jails, at);
+    db().exec("COMMIT");
+  } catch (error) {
+    db().exec("ROLLBACK");
+    throw error;
+  }
   return true;
 }
 

@@ -31,6 +31,11 @@ const schema = `
     rx REAL, tx REAL, uptime INTEGER NOT NULL,
     cpu_total INTEGER NOT NULL, cpu_idle INTEGER NOT NULL, rx_total INTEGER NOT NULL, tx_total INTEGER NOT NULL
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS blocks (
+    id INTEGER PRIMARY KEY, jail TEXT NOT NULL, address TEXT NOT NULL, started_at INTEGER NOT NULL, ended_at INTEGER
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS blocks_started ON blocks (started_at);
+  CREATE UNIQUE INDEX IF NOT EXISTS blocks_open ON blocks (jail, address) WHERE ended_at IS NULL;
   CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
 `;
 

@@ -11,6 +11,7 @@ const { db } = await import("../src/server/db.ts");
 const { changePassword, clientKey, endSession, login, sessionUser } = await import("../src/server/accounts.ts");
 const { hashPassword } = await import("../src/server/password.ts");
 const { prune, record } = await import("../src/server/checks.ts");
+const { blockStats } = await import("../src/server/blocks.ts");
 const { appStats, incidents } = await import("../src/server/stats.ts");
 const { createAgentToken, isAgentToken, parseReport, revokeAgentToken, saveReport, serverStats } = await import("../src/server/samples.ts");
 
@@ -125,6 +126,38 @@ test("rates come from counters, and a restarted server starts over", () => {
   assert.equal(restarted.last?.rx, null);
   assert.equal(restarted.stale, false);
   assert.equal(serverStats("24h", now + 10 * MINUTE).stale, true);
+});
+
+test("blocked addresses become a log", () => {
+  const start = Date.now() + 60 * MINUTE;
+  const jail = (addresses: string[], now = addresses.length) => ({ name: "sshd", failed: 90, blocked: 7, now, addresses });
+  const save = (jails: unknown, at: number) => {
+    const parsed = parseReport({ ...report, jails });
+    assert.ok(parsed && saveReport(parsed, at));
+  };
+  save([jail(["192.0.2.1", "2001:db8::5"])], start);
+  save([jail(["192.0.2.1"])], start + MINUTE);
+  save([jail(["192.0.2.1", "2001:db8::5"])], start + 2 * MINUTE);
+
+  const { log, jails } = blockStats();
+  assert.deepEqual([jails?.[0].now, jails?.[0].failed], [2, 90]);
+  assert.deepEqual(log.map((b) => [b.address, b.started_at - start, b.ended_at && b.ended_at - start, b.times]), [
+    ["2001:db8::5", 2 * MINUTE, null, 2],
+    ["2001:db8::5", 0, MINUTE, 2],
+    ["192.0.2.1", 0, null, 1],
+  ]);
+
+  save([jail(["192.0.2.1"], 2)], start + 3 * MINUTE);
+  assert.equal(blockStats().log[0].ended_at, null, "a list that was cut off ends nothing");
+  save(null, start + 4 * MINUTE);
+  assert.equal(blockStats().jails, null);
+  assert.equal(blockStats().log[0].ended_at, null, "no report from fail2ban ends nothing");
+  save([], start + 5 * MINUTE);
+  assert.ok(blockStats().log.every((b) => b.ended_at));
+
+  assert.equal(parseReport(report)?.jails, null, "older agents do not send this");
+  assert.equal(parseReport({ ...report, jails: [jail(["<script>"])] }), null);
+  assert.equal(parseReport({ ...report, jails: "none" }), null);
 });
 
 test("a new agent token replaces the old one, and it can be revoked", () => {

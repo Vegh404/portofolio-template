@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlockedPanel } from "@/components/admin/blocked";
 import { formatBytes, formatDuration } from "@/components/admin/format";
 import { LineChart } from "@/components/admin/line-chart";
 import { Meter, Panel, RangePicker, StateTag } from "@/components/admin/parts";
@@ -105,6 +106,8 @@ export default async function ServerPage({ searchParams }: { searchParams: Promi
           </div>
         )}
       </Panel>
+
+      <BlockedPanel now={now} />
     </>
   );
 }

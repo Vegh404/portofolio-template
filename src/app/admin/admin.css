@@ -108,6 +108,10 @@ button.btn:disabled { opacity: 0.6; cursor: progress; }
 .meter[data-high="true"] .track div { background: var(--red); }
 .meter[data-high="true"] p::before { content: "!"; display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: 0.5em; vertical-align: 0.3em; background: var(--red); color: #fff; font-weight: 900; }
 
+.scroll.tall { max-height: 26rem; border-top: var(--rule); }
+.table-note { padding: 0.6rem 1.25rem 1rem; color: var(--quiet); font-size: 0.875rem; }
+.admin tbody th small { display: block; color: var(--quiet); font-weight: 400; }
+
 /* Charts */
 .chart { margin: 0; padding: 1.1rem 1.25rem; }
 .chart figcaption { display: flex; justify-content: space-between; gap: 1rem; }
@@ -162,11 +166,13 @@ button.btn:disabled { opacity: 0.6; cursor: progress; }
   .admin :is(th, td) { padding-inline: 0.5rem; }
   .admin :is(th, td):first-child { padding-left: 0.9rem; }
   .admin :is(th, td):last-child { padding-right: 0.9rem; }
-  .app-table thead th.number { white-space: normal; }
+  .admin thead th.number { white-space: normal; }
   .times span:nth-child(even) { display: none; }
   .legend { gap: 0.8rem; }
   .legend li { white-space: nowrap; }
   .legend li::before { width: 0.8rem; margin-right: 0.3rem; }
+  .table-note { padding-inline: 0.9rem; }
+  .address { min-width: 8rem; overflow-wrap: anywhere; }
   .app-table tbody th { gap: 0.6rem; }
   .app-table .mark { width: 1.9rem; height: 1.9rem; }
   .app-table :is(thead th, td):nth-child(3) { display: none; }

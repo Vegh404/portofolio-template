@@ -57,6 +57,7 @@ export function prune(now = Date.now()) {
   db().prepare("DELETE FROM checks WHERE at < ?").run(now - 30 * DAY);
   db().prepare("DELETE FROM samples WHERE at < ?").run(now - 30 * DAY);
   db().prepare("DELETE FROM audit WHERE at < ?").run(now - 90 * DAY);
+  db().prepare("DELETE FROM blocks WHERE ended_at < ?").run(now - 90 * DAY);
   db().prepare("DELETE FROM login_failures WHERE at < ?").run(now - DAY);
   db().prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
 }

@@ -6,9 +6,9 @@ After=network-online.target
 [Service]
 Type=oneshot
 TimeoutStartSec=45
-# The "+" gives only this fixed command access to Docker. It writes names and states to a file.
-ExecStartPre=+/bin/sh -c 'docker ps --all --format "{{json .}}" > /run/hwasalty-agent/containers'
-ExecStart=/usr/bin/python3 -I /opt/hwasalty-agent/agent.py https://example.com/api/agent ${CREDENTIALS_DIRECTORY}/token /run/hwasalty-agent/containers
+# The "+" runs only this fixed script as root. It writes the status of Docker and fail2ban to files.
+ExecStartPre=+/bin/sh /opt/hwasalty-agent/collect.sh
+ExecStart=/usr/bin/python3 -I /opt/hwasalty-agent/agent.py https://example.com/api/agent ${CREDENTIALS_DIRECTORY}/token /run/hwasalty-agent
 RuntimeDirectory=hwasalty-agent
 LoadCredential=token:/etc/hwasalty-agent/token
 
@@ -33,5 +33,5 @@ LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
-InaccessiblePaths=-/run/docker.sock
+InaccessiblePaths=-/run/docker.sock -/run/fail2ban
 MemoryMax=64M
