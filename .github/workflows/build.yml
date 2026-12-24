@@ -22,6 +22,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm test
       # Image names are lowercase, account names may not be.
       - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - run: docker build -t "$IMAGE:$VERSION" .
@@ -30,7 +34,38 @@ jobs:
           docker compose up -d --wait --wait-timeout 90
           deploy/smoke-test.sh
           test "$(docker compose exec -T web id -u)" != 0
+          docker compose exec -T web node scripts/admin.ts ci-check | grep -q '^Password: '
           docker stats --no-stream
+      - name: The agent delivers, and only with the right token
+        run: |
+          docker compose exec -T web node -e "
+            const { createHash } = require('crypto');
+            const db = new (require('node:sqlite').DatabaseSync)('/data/hwasalty.db', { timeout: 5000 });
+            db.prepare('INSERT INTO settings VALUES (?, ?)').run('agent_token', createHash('sha256').update('ci-token').digest('hex'));
+          "
+          sudo install -D -m 644 agent/agent.py /opt/hwasalty-agent/agent.py
+          sudo install -m 644 agent/hwasalty-agent.service agent/hwasalty-agent.timer /etc/systemd/system/
+          sudo sed -i 's#https://example.com#http://127.0.0.1:8300#' /etc/systemd/system/hwasalty-agent.service
+          sudo install -d -m 700 /etc/hwasalty-agent
+          echo ci-token | sudo install -m 600 /dev/stdin /etc/hwasalty-agent/token
+          sudo systemctl daemon-reload
+          sudo systemctl start hwasalty-agent.service || { journalctl -u hwasalty-agent --no-pager; exit 1; }
+          docker compose exec -T web node -e "
+            const db = new (require('node:sqlite').DatabaseSync)('/data/hwasalty.db');
+            const row = db.prepare('SELECT * FROM samples').get();
+            const list = db.prepare('SELECT value FROM settings WHERE key = ?').get('containers').value;
+            console.log(row, list);
+            if (!(row.mem_used > 0) || !(row.rx_total > 0) || !list.includes('hwasalty-web-1')) process.exit(1);
+          "
+          echo wrong | sudo install -m 600 /dev/stdin /etc/hwasalty-agent/token
+          if sudo systemctl start hwasalty-agent.service; then echo 'A wrong token was accepted'; exit 1; fi
+      - name: Accounts and history survive an update
+        run: |
+          docker compose up -d --force-recreate --wait --wait-timeout 90
+          docker compose exec -T web node -e "
+            const db = new (require('node:sqlite').DatabaseSync)('/data/hwasalty.db');
+            if (db.prepare('SELECT count(*) AS n FROM users').get().n !== 1) process.exit(1);
+          "
       - name: Logs
         if: always()
         run: docker compose logs --no-color --tail 100 || true

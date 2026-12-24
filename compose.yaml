@@ -11,6 +11,9 @@ services:
       - /tmp:size=16m,mode=1777
       # Resized images. Rebuilt on demand after a restart.
       - /app/.next/cache:size=128m,mode=1777
+    volumes:
+      # Admin accounts, uptime history and logs.
+      - data:/data
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     # Only this server can connect. HTTPS and the public address belong to the Nginx in front of it.
@@ -31,3 +34,6 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+volumes:
+  data:

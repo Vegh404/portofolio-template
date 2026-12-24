@@ -16,6 +16,12 @@ expect() {
 for path in / /about /projects /projects/pdf-studio /sitemap.xml; do expect 200 "$path"; done
 expect 404 /no-such-page
 
+# The admin area is closed to visitors.
+expect 200 /admin/login
+for path in /admin /admin/apps /admin/server /admin/activity /admin/settings; do expect 307 "$path"; done
+code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST -d '{}' "$base/api/agent")
+[ "$code" = 401 ] || { echo "FAILED /api/agent without a token: $code" >&2; exit 1; }
+
 # A stylesheet and a resized image, as the home page asks for them.
 html=$(curl -fsS --max-time 20 "$base/")
 css=$(grep -o '/_next/static/[^"]*\.css' <<< "$html" | sed -n 1p)

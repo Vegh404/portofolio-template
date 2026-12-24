@@ -1,6 +1,8 @@
 /** Everything personal lives here. Fork the repo, edit this file, and it is your site. */
 export const site = {
   url: "https://hwasalty.com",
+  /** Times in the admin area are shown in this time zone. */
+  timeZone: "Asia/Jakarta",
   handle: "hwasalty",
   kana: "ハワソルティ",
   owner: "Yono Nugroho",

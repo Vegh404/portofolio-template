@@ -1,0 +1,10 @@
+[Unit]
+Description=Send server measurements every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1s
+RandomizedDelaySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -29,10 +29,32 @@ GitHub Actions builds the image and the server only downloads it, so the server 
    deploy/smoke-test.sh https://example.com
    ```
 
+## Admin area
+
+`/admin` checks every app with a public address once a minute and keeps the results for 30 days. Create your account on the server; the command prints a password:
+
+```bash
+docker compose exec web node scripts/admin.ts <username>
+```
+
+Running it again gives the account a new password and signs out every device. CPU, memory, disk and container status come from the [server agent](../agent/README.md), which is optional.
+
+Sign-in attempts are limited per visitor address, so Nginx has to send `X-Forwarded-For` as in the example. Keep the container reachable through Nginx only.
+
 ## Update
 
 Run `git pull`, set `VERSION` in `.env` to the new commit, then repeat step 4.
 
 ## Go back
 
-Set `VERSION` in `.env` to the earlier commit, then repeat step 4. The site stores no data, so there is nothing to restore.
+Set `VERSION` in `.env` to the earlier commit, then repeat step 4. The data stays where it is.
+
+## Back up
+
+Accounts, history and logs are in one SQLite file in the `data` volume. This writes a consistent copy while the site runs:
+
+```bash
+docker compose exec -T web node -e "new (require('node:sqlite').DatabaseSync)('/data/hwasalty.db').exec(\"VACUUM INTO '/data/backup.db'\")"
+docker compose exec -T web cat /data/backup.db > hwasalty-$(date +%F).db
+docker compose exec -T web rm /data/backup.db
+```
