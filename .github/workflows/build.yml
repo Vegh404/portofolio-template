@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Builds the image, runs it the way the server does, and publishes exactly that image.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Image names are lowercase, account names may not be.
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - run: docker build -t "$IMAGE:$VERSION" .
+      - name: Run and check
+        run: |
+          docker compose up -d --wait --wait-timeout 90
+          deploy/smoke-test.sh
+          test "$(docker compose exec -T web id -u)" != 0
+          docker stats --no-stream
+      - name: Logs
+        if: always()
+        run: docker compose logs --no-color --tail 100 || true
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          docker push --quiet "$IMAGE:$VERSION"
+          docker logout ghcr.io

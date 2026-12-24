@@ -1,0 +1,33 @@
+# Production. See docs/DEPLOYMENT.md.
+name: hwasalty
+
+services:
+  web:
+    image: ${IMAGE:-ghcr.io/vegh404/portofolio-template}:${VERSION:?set VERSION to the commit to run}
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      # Resized images. Rebuilt on demand after a restart.
+      - /app/.next/cache:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Only this server can connect. HTTPS and the public address belong to the Nginx in front of it.
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8300}:3000"
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
