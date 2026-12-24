@@ -64,6 +64,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-red:hover { border-color: var(--ink); }
 .btn svg { width: 1.1rem; }
+.copy { position: relative; font-family: inherit; font-size: inherit; cursor: pointer; }
+.copy-note { position: absolute; left: 50%; top: calc(100% + 0.4rem); translate: -50% 0; padding: 0.2rem 0.7rem; background: var(--ink); color: var(--paper); font-size: 0.875rem; }
+.copy-note:empty { display: none; }
 .text-link { font-weight: 700; text-decoration: underline 3px var(--red); text-underline-offset: 5px; }
 .mark { display: grid; place-items: center; flex: none; width: 4rem; height: 4rem; border: 2px solid #111; border-radius: 6px; background: #fff; color: #111; }
 .mark svg { width: 62%; height: 62%; }

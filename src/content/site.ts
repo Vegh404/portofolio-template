@@ -29,7 +29,11 @@ export const site = {
 const allSocials = [
   { label: "GitHub", url: "https://github.com/Vegh404" },
   { label: "Instagram", url: "https://www.instagram.com/hwasalty_" },
-  { label: "LinkedIn", url: "" },
+  { label: "LinkedIn", url: "https://www.linkedin.com/in/yono-nugroho-1682a3137" },
+  { label: "Steam", url: "https://steamcommunity.com/id/hwasalty" },
 ];
 
 export const socials = allSocials.filter((s) => s.url);
+
+/** Discord has no public profile links, so visitors copy the username. Leave it empty to hide it. */
+export const discord = "hwasalty";

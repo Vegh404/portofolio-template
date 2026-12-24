@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import village from "@/assets/village.webp";
+import { CopyButton } from "@/components/copy-button";
 import { NavLinks } from "@/components/nav-links";
 import { PageEnter } from "@/components/page-enter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Label, Slashes } from "@/components/ui";
-import { site, socials } from "@/content/site";
+import { discord, site, socials } from "@/content/site";
 
 /** Header and footer of the public pages. */
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -41,6 +42,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </a>
               </li>
             ))}
+            {discord && (
+              <li>
+                <CopyButton label="Discord" value={discord} />
+              </li>
+            )}
           </ul>
         </div>
         <div className="foot-art">

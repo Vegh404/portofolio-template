@@ -37,7 +37,7 @@ Every project with a `url` is checked once a minute, together with the site itse
 | Link preview image and icon | `src/app/opengraph-image.png`, `src/app/icon.svg` |
 | Colors and layout | `src/app/globals.css` |
 
-Each entry in `projects.ts` gets its own panel and its own page. Social links with an empty `url` stay hidden.
+Each entry in `projects.ts` gets its own panel and its own page. Social links with an empty `url` stay hidden, and so does `discord` when it is empty.
 
 ## License
 
