@@ -38,7 +38,7 @@ Sends CPU, memory, disk, network, container status, blocked addresses and disk u
 
 ## Update
 
-Update the website first. Then pull this repository, repeat step 2 without the two `token` lines and start the service once to try it.
+Update the website first. Then pull this repository, repeat step 2 without the two `token` lines and start the service once to try it. If it fails with `HTTP Error 429`, the timer has just sent a report: wait a few seconds and try again.
 
 ## Remove
 
