@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sends one measurement of this server to the website, then exits.
 
-It reads /proc, the size of the root disk and two status files prepared by collect.sh. It accepts no
+It reads /proc, the size of the root disk and the status files prepared by collect.sh. It accepts no
 connections, runs no commands and ignores what the website answers, apart from success or failure.
 """
 import json
@@ -10,6 +10,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime
 
 
 def read(path):
@@ -65,6 +66,36 @@ def jails(path):
     return found
 
 
+def size(text):
+    """Docker writes sizes for people: "0B", "12.3kB", "1.2GB". Unknown ones are "N/A"."""
+    match = re.match(r"([\d.]+) ?([kKMGT]?)B", text)
+    return round(float(match[1]) * 1000 ** " KMGT".index(match[2].upper() or " ")) if match else 0
+
+
+def storage(path):
+    """What fills the disk, or None if it was not measured."""
+    if not os.path.exists(path):
+        return None
+    docker, rest = read(path).split("--- totals\n")
+    totals, folders = rest.split("--- folders\n")
+    images, volumes, builds = (json.loads(line) or [] for line in docker.splitlines() if line)
+    return {
+        "at": round(os.path.getmtime(path) * 1000),
+        "images": [{
+            "repository": i["Repository"],
+            "tag": i["Tag"],
+            "created": round(datetime.strptime(i["CreatedAt"][:25], "%Y-%m-%d %H:%M:%S %z").timestamp() * 1000),
+            "size": size(i["Size"]),
+            "own": size(i["UniqueSize"]),
+            "used": i["Containers"] != "0",
+        } for i in images[:300]],
+        "volumes": [{"name": v["Name"], "size": size(v["Size"]), "used": v["Links"] != "0"} for v in volumes[:300]],
+        "build_cache": sum(size(b["Size"]) for b in builds if b["InUse"] != "true"),
+        "docker": sum(size(t["Size"]) for t in map(json.loads, totals.splitlines())),
+        "folders": [{"path": p, "size": int(kb) * 1024} for kb, p in (f.split("\t", 1) for f in folders.splitlines())],
+    }
+
+
 def report(folder):
     cpu_total, cpu_idle = cpu()
     mem_total, mem_used = memory()
@@ -83,6 +114,7 @@ def report(folder):
         "tx_total": tx_total,
         "containers": containers(f"{folder}/containers"),
         "jails": jails(f"{folder}/jails"),
+        "storage": storage(f"{folder}/storage"),
     }
 
 

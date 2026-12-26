@@ -3,8 +3,8 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
-/** Shows a username and copies it. If the browser refuses, the text can still be read and selected. */
-export function CopyButton({ label, value }: { label: string; value: string }) {
+/** Shows a username or a command and copies it. If the browser refuses, the text can still be read and selected. */
+export function CopyButton({ label, value }: { label?: string; value: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -23,7 +23,7 @@ export function CopyButton({ label, value }: { label: string; value: string }) {
 
   return (
     <button className="btn copy" type="button" onClick={copy} title={`Copy ${value}`}>
-      {label}: <span>{value}</span>
+      {label ? <span>{label}: {value}</span> : <code>{value}</code>}
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       <span className="copy-note" role="status">
         {copied && "Copied"}

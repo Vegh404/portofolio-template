@@ -1,6 +1,6 @@
 import { isAgentToken, parseReport, saveReport } from "@/server/samples";
 
-const MAX_BODY = 128 * 1024;
+const MAX_BODY = 256 * 1024;
 
 /** Receives measurements from the server agent. It only listens: nothing is ever sent back to run. */
 export async function POST(request: Request) {

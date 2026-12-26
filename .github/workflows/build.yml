@@ -63,9 +63,14 @@ jobs:
             const list = db.prepare('SELECT value FROM settings WHERE key = ?').get('containers').value;
             const block = db.prepare('SELECT jail, address, ended_at FROM blocks').get();
             console.log(row, list, block);
+            const storage = JSON.parse(db.prepare('SELECT value FROM settings WHERE key = ?').get('storage').value);
+            console.log(JSON.stringify(storage, null, 1));
+            const image = storage.images.find((i) => i.tag === process.argv[1]);
+            if (!image?.used || !(image.size > 1e6) || !storage.volumes.some((v) => v.name === 'hwasalty_data' && v.used)) process.exit(1);
+            if (!(storage.docker > image.size) || !storage.folders.some((f) => f.path === '/var/log' && f.size > 0)) process.exit(1);
             if (block?.jail !== 'sshd' || block.address !== '203.0.113.9' || block.ended_at) process.exit(1);
             if (!(row.mem_used > 0) || !(row.rx_total > 0) || !list.includes('hwasalty-web-1')) process.exit(1);
-          "
+          " "$VERSION"
           echo wrong | sudo install -m 600 /dev/stdin /etc/hwasalty-agent/token
           if sudo systemctl start hwasalty-agent.service; then echo 'A wrong token was accepted'; exit 1; fi
       - name: Accounts and history survive an update

@@ -12,6 +12,7 @@ const { changePassword, clientKey, endSession, login, sessionUser } = await impo
 const { hashPassword } = await import("../src/server/password.ts");
 const { prune, record } = await import("../src/server/checks.ts");
 const { blockStats } = await import("../src/server/blocks.ts");
+const { parseStorage, sortStorage } = await import("../src/server/storage.ts");
 const { appStats, incidents } = await import("../src/server/stats.ts");
 const { createAgentToken, isAgentToken, parseReport, revokeAgentToken, saveReport, serverStats } = await import("../src/server/samples.ts");
 
@@ -158,6 +159,56 @@ test("blocked addresses become a log", () => {
   assert.equal(parseReport(report)?.jails, null, "older agents do not send this");
   assert.equal(parseReport({ ...report, jails: [jail(["<script>"])] }), null);
   assert.equal(parseReport({ ...report, jails: "none" }), null);
+});
+
+const MB = 1_000_000;
+const image = (tag: string, created: number, used = false, repository = "ghcr.io/me/app") => ({ repository, tag, created, size: 90 * MB, own: 40 * MB, used });
+const storage = {
+  at: 1,
+  images: [
+    image("api-1111111", 1), image("api-2222222", 2), image("api-3333333", 3), image("api-4444444", 4, true),
+    image("web-1111111", 1), image("web-4444444", 4, true),
+    image("latest", 1, false, "stranger"), image("<none>", 1, false, "<none>"),
+  ],
+  volumes: [{ name: "app_data", size: 5 * MB, used: true }, { name: "lost", size: MB, used: false }],
+  build_cache: 0,
+  docker: 500 * MB,
+  folders: [
+    { path: "/var/cache/apt/archives", size: 400 * MB }, { path: "/var/log/journal", size: 180 * MB },
+    { path: "/var/log", size: 290 * MB }, { path: "/opt/backups", size: 10 * MB },
+  ],
+};
+
+test("storage is sorted by what can be deleted", () => {
+  const { safe, check, keep } = sortStorage(parseStorage(storage)!, 2000 * MB);
+  const names = (items: { name: string }[]) => items.map((i) => i.name).sort();
+  assert.deepEqual(safe.map((i) => i.command).sort(), [
+    "apt-get clean", "docker image rm ghcr.io/me/app:api-1111111", "docker image rm ghcr.io/me/app:api-2222222",
+  ]);
+  assert.deepEqual(names(check), [
+    "Everything else", "Image without a name", "Other logs in /var/log", "System journal",
+    "ghcr.io/me/app:api-3333333", "ghcr.io/me/app:web-1111111", "stranger:latest",
+  ]);
+  assert.deepEqual(names(keep), ["/opt/backups", "app_data", "ghcr.io/me/app:api-4444444", "ghcr.io/me/app:web-4444444", "lost"]);
+  assert.equal(check.find((i) => i.name === "Everything else")?.size, 800 * MB);
+  assert.equal(check.find((i) => i.name.startsWith("Other logs"))?.size, 110 * MB);
+  assert.ok([...check, ...keep].every((i) => !i.command));
+});
+
+test("a name from the agent cannot smuggle in a command", () => {
+  for (const repository of ["app;reboot", "app$(reboot)", "app`reboot`", "app reboot", "-f", "app\nreboot", "app&&reboot", "app|sh"]) {
+    const images = [1, 2, 3].map((n) => image(`v${"1234567".replace("7", String(n))}`, n, n === 3, repository));
+    assert.deepEqual(sortStorage({ ...storage, images, folders: [] }, 0).safe, [], repository);
+  }
+});
+
+test("storage reports are checked", () => {
+  assert.equal(parseReport(report)?.storage, null, "older agents do not send this");
+  assert.ok(parseReport({ ...report, storage }));
+  assert.equal(parseReport({ ...report, storage: "big" }), null);
+  assert.equal(parseReport({ ...report, storage: { ...storage, docker: -1 } }), null);
+  assert.equal(parseReport({ ...report, storage: { ...storage, images: [{ tag: "x" }] } }), null);
+  assert.equal(parseReport({ ...report, storage: { ...storage, volumes: [null] } }), null);
 });
 
 test("a new agent token replaces the old one, and it can be revoked", () => {

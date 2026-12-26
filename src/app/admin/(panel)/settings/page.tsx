@@ -21,8 +21,8 @@ export default async function SettingsPage() {
         <Panel title="Server agent">
           <div className="box-text">
             <p>
-              The agent sends CPU, memory, disk, network, container status and blocked addresses once a minute. It takes no commands, and its
-              token can only deliver measurements.
+              The agent sends CPU, memory, disk, network, container status, blocked addresses and disk usage. It takes no commands, and its token
+              can only deliver measurements.
             </p>
             <p>
               <strong>{active ? "A token is active." : "No token yet."}</strong>{" "}

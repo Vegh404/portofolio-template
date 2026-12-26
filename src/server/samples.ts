@@ -2,6 +2,7 @@ import { audit } from "./accounts.ts";
 import { parseJails, saveJails, type Jail } from "./blocks.ts";
 import { db, getSetting, setSetting } from "./db.ts";
 import { hashToken, newToken } from "./password.ts";
+import { parseStorage, saveStorage, type Storage } from "./storage.ts";
 import { ranges, type Range, type Series } from "./stats.ts";
 
 const MIN_GAP = 10_000;
@@ -23,7 +24,7 @@ export type Sample = {
 type Counters = { at: number; cpu_total: number; cpu_idle: number; rx_total: number; tx_total: number };
 
 const fields = ["load", "mem_total", "mem_used", "disk_total", "disk_used", "uptime", "cpu_total", "cpu_idle", "rx_total", "tx_total"] as const;
-type Report = Record<(typeof fields)[number], number> & { containers: Container[]; jails: Jail[] | null };
+type Report = Record<(typeof fields)[number], number> & { containers: Container[]; jails: Jail[] | null; storage: Storage | null };
 
 /** The agent runs on another machine: nothing in its report is taken on trust. */
 export function parseReport(input: unknown): Report | null {
@@ -46,6 +47,9 @@ export function parseReport(input: unknown): Report | null {
   const jails = parseJails(body.jails);
   if (jails === undefined) return null;
   report.jails = jails;
+  const storage = parseStorage(body.storage);
+  if (storage === undefined) return null;
+  report.storage = storage;
   return report;
 }
 
@@ -74,6 +78,7 @@ export function saveReport(report: Report, at = Date.now()) {
       .run(at, cpu, rx === null ? null : rx / seconds, tx === null ? null : tx / seconds, ...fields.map((f) => report[f]));
     setSetting("containers", JSON.stringify(report.containers));
     saveJails(report.jails, at);
+    saveStorage(report.storage);
     db().exec("COMMIT");
   } catch (error) {
     db().exec("ROLLBACK");

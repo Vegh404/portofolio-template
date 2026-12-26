@@ -18,7 +18,7 @@ expect 404 /no-such-page
 
 # The admin area is closed to visitors.
 expect 200 /admin/login
-for path in /admin /admin/apps /admin/server /admin/activity /admin/settings; do expect 307 "$path"; done
+for path in /admin /admin/apps /admin/server /admin/storage /admin/activity /admin/settings; do expect 307 "$path"; done
 code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST -d '{}' "$base/api/agent")
 [ "$code" = 401 ] || { echo "FAILED /api/agent without a token: $code" >&2; exit 1; }
 

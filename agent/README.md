@@ -1,14 +1,15 @@
 # Server agent
 
-Sends CPU, memory, disk, network, container status and blocked addresses to `/api/agent` once a minute. It needs Python 3.8 or newer, systemd 247 or newer and Docker.
+Sends CPU, memory, disk, network, container status, blocked addresses and disk usage to `/api/agent` once a minute. It needs Python 3.8 or newer, systemd 247 or newer and Docker.
 
 ## What it can and cannot do
 
 - It opens one outgoing HTTPS request per minute, listens on no port, and takes no instructions from the website.
-- `agent.py` runs as a temporary user without rights and cannot reach the Docker socket. Only `collect.sh` runs as root, before it. That script takes no input and asks Docker and fail2ban for their status.
+- `agent.py` runs as a temporary user without rights and cannot reach the Docker socket. Only `collect.sh` runs as root, before it. That script takes no input and asks Docker and fail2ban for their status, and once an hour measures what fills the disk. It deletes nothing.
 - The token can only deliver measurements. Creating a new one or revoking it in the admin area stops the old one at once.
 - About containers it sends their names, state and Docker's status text. No environment variables, logs or images.
 - If fail2ban is installed, it sends the name of each jail, its totals and the addresses it is blocking. The website cannot block or unblock anyone.
+- About the disk it sends the names and sizes of images and volumes, and the sizes of four folders: the apt cache, `/var/log`, the journal and `/opt/backups`. Change the list in `collect.sh` if your backups are somewhere else.
 
 ## Install
 
@@ -43,6 +44,6 @@ Update the website first. Then pull this repository, repeat step 2 without the t
 
 ```bash
 sudo systemctl disable --now hwasalty-agent.timer
-sudo rm -r /opt/hwasalty-agent /etc/hwasalty-agent /etc/systemd/system/hwasalty-agent.*
+sudo rm -r /opt/hwasalty-agent /etc/hwasalty-agent /var/cache/hwasalty-agent /etc/systemd/system/hwasalty-agent.*
 sudo systemctl daemon-reload
 ```
