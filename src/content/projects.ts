@@ -70,7 +70,7 @@ export const projects: Project[] = [
     story: [
       "PDF Studio puts everyday document work in one web app. There is no account to create, and every file expires 30 minutes after the first upload.",
       "The backend is written in Rust. A web API takes the uploads, and a separate worker hands each document to the right engine: qpdf, PDFium, LibreOffice or Tesseract.",
-      "It installs as an app, works in Indonesian and English, and can be self-hosted with Docker Compose.",
+      "It installs as an app, works in Indonesian and English, and runs on Docker Compose.",
     ],
     features: [
       "Merge, split and organize pages",
@@ -80,10 +80,9 @@ export const projects: Project[] = [
       "Read text from scans with OCR",
       "Admin dashboard",
     ],
-    tags: ["Personal project", "Web app", "Public code"],
+    tags: ["Personal project", "Web app"],
     stack: ["Rust", "Axum", "SQLx", "PostgreSQL", "React", "TypeScript", "Tailwind CSS"],
     url: "https://pdf-studio.hwasalty.com",
-    source: "https://github.com/Vegh404/pdf-studio",
     art: desk,
     artAlt: "Manga drawing of a desk with a laptop, books and a steaming mug",
     artFocus: "42% 45%",
