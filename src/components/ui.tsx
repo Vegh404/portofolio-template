@@ -34,6 +34,12 @@ export function Mark({ project: { mark, icon } }: { project: Project }) {
       {mark === "wifi" && <Wifi strokeWidth={2.75} />}
       {mark === "truck" && <Truck strokeWidth={2.25} />}
       {mark === "plant" && <Sprout strokeWidth={2.25} />}
+      {mark === "play" && (
+        <svg viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 1.5 22.5 22.5h-5.4L12 11.7 6.9 22.5H1.5z" />
+          <path fill="#e51d35" d="M10 15.2v7.6l6.4-3.8z" />
+        </svg>
+      )}
       {mark === "pdf" && (
         <svg viewBox="0 0 24 24">
           <path fill="#fff" d="M5 2h10l5 5v15H5z" />

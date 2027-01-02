@@ -6,6 +6,7 @@ import queueIcon from "@/assets/icon-queue.webp";
 import wifiIcon from "@/assets/icon-wifi.webp";
 import mill from "@/assets/mill.webp";
 import palms from "@/assets/palms.webp";
+import seated from "@/assets/seated.webp";
 import tower from "@/assets/tower.webp";
 
 export type Project = {
@@ -13,7 +14,7 @@ export type Project = {
   name: string;
   kind: string;
   status: string;
-  mark: "wifi" | "pdf" | "truck" | "plant";
+  mark: "wifi" | "pdf" | "truck" | "plant" | "play";
   /** Drawn icon. Replaces the simple mark when set. */
   icon?: StaticImageData;
   summary: string;
@@ -137,5 +138,30 @@ export const projects: Project[] = [
     art: palms,
     artAlt: "Manga drawing of a dirt road running through an oil palm plantation",
     artFocus: "70% 45%",
+  },
+  {
+    slug: "animora",
+    name: "Animora",
+    kind: "Anime catalog",
+    status: "In development",
+    mark: "play",
+    summary: "Brings the anime that is officially free on YouTube together in one tidy catalog.",
+    story: [
+      "Licensed channels put full anime series on YouTube, but the episodes are scattered over playlists and uploads. Animora sorts them by title and season, so viewers in Indonesia can pick a show and start watching.",
+      "Videos play through YouTube's own embedded player and are never copied or hosted again. Animora remembers where you stopped and keeps your watchlist in sync between devices.",
+      "Animora is an independent project. It is not affiliated with YouTube, AniList or the channels it lists.",
+    ],
+    features: [
+      "Search, filters and season pages",
+      "Continue watching",
+      "Release schedule",
+      "Watchlist synced between devices",
+      "Automatic catalog updates",
+    ],
+    tags: ["Personal project", "Web app", "Anime"],
+    stack: ["Go", "PostgreSQL", "Next.js", "React", "TypeScript", "Tailwind CSS", "Docker"],
+    art: seated,
+    artAlt: "Manga drawing of someone with headphones sitting in the grass and looking up at the sky",
+    artFocus: "82% 30%",
   },
 ];
