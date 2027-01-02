@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import animora from "@/assets/animora.webp";
 import desk from "@/assets/desk.webp";
 import foremanIcon from "@/assets/icon-foreman.webp";
 import pdfIcon from "@/assets/icon-pdf.webp";
@@ -6,7 +7,6 @@ import queueIcon from "@/assets/icon-queue.webp";
 import wifiIcon from "@/assets/icon-wifi.webp";
 import mill from "@/assets/mill.webp";
 import palms from "@/assets/palms.webp";
-import seated from "@/assets/seated.webp";
 import tower from "@/assets/tower.webp";
 
 export type Project = {
@@ -164,8 +164,8 @@ export const projects: Project[] = [
     stack: ["Go", "PostgreSQL", "Next.js", "React", "TypeScript", "Tailwind CSS", "Docker"],
     url: "https://animora.hwasalty.com",
     healthUrl: "https://animora.hwasalty.com/api/v1/health",
-    art: seated,
-    artAlt: "Manga drawing of someone with headphones sitting in the grass and looking up at the sky",
-    artFocus: "82% 30%",
+    art: animora,
+    artAlt: "Manga collage of anime characters, cherry blossoms and a sleeping cat around the Animora logo",
+    artFocus: "49% 42%",
   },
 ];
