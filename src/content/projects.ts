@@ -25,6 +25,8 @@ export type Project = {
   role?: string;
   stack?: string[];
   url?: string;
+  /** Checked by the admin area instead of `url`. Useful if it also tests the database. */
+  healthUrl?: string;
   /** Link to the source code, if it is public. */
   source?: string;
   art: StaticImageData;
@@ -143,7 +145,7 @@ export const projects: Project[] = [
     slug: "animora",
     name: "Animora",
     kind: "Anime catalog",
-    status: "In development",
+    status: "Live",
     mark: "play",
     summary: "Brings the anime that is officially free on YouTube together in one tidy catalog.",
     story: [
@@ -160,6 +162,8 @@ export const projects: Project[] = [
     ],
     tags: ["Personal project", "Web app", "Anime"],
     stack: ["Go", "PostgreSQL", "Next.js", "React", "TypeScript", "Tailwind CSS", "Docker"],
+    url: "https://animora.hwasalty.com",
+    healthUrl: "https://animora.hwasalty.com/api/v1/health",
     art: seated,
     artAlt: "Manga drawing of someone with headphones sitting in the grass and looking up at the sky",
     artFocus: "82% 30%",

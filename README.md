@@ -25,7 +25,7 @@ Create your account, then sign in at `/admin` with the password it prints:
 npm run admin -- <username>
 ```
 
-Every project with a `url` is checked once a minute, together with the site itself. To see CPU, memory, disk and containers too, install the [server agent](agent/README.md). Accounts and history are stored in the `data` folder.
+Every project with a `url` is checked once a minute, together with the site itself. If an app has an address that also tests its database, set it as `healthUrl` and that one is checked instead. To see CPU, memory, disk and containers too, install the [server agent](agent/README.md). Accounts and history are stored in the `data` folder.
 
 ## Make it yours
 
